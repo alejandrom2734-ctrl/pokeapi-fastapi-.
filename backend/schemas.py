@@ -14,7 +14,7 @@ class UsuarioRegistro(BaseModel):
     def validar_texto_no_vacio(cls, valor: str) -> str:
         limpio = valor.strip()
         if len(limpio) < 2:
-            raise ValueError("El campo debe tener al menos 2 caracteres válidos")
+            raise ValueError("El campo debe tener al menos 2 caracteres válidos.")
         return limpio
 
     @model_validator(mode="after")
