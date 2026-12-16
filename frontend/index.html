@@ -1,76 +1,65 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PokéAPI · Iniciar sesión</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso | PokéAPI Sección Lunes</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="auth-wrapper">
-    <div class="auth-card">
+<body class="auth-body">
+  <main class="auth-card">
+    <header class="auth-header">
+      <span class="badge-seccion">Sección Lunes · PokéAPI</span>
+      <h1>Portal de Acceso</h1>
+      <p>Inicia sesión o crea una cuenta para consultar datos en tiempo real.</p>
+    </header>
 
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="56" height="56" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="ball-clip"><circle cx="32" cy="32" r="28"/></clipPath>
-            </defs>
-            <g clip-path="url(#ball-clip)">
-              <rect x="0" y="0" width="64" height="32" fill="#ef4444"/>
-              <rect x="0" y="32" width="64" height="32" fill="#ffffff"/>
-              <rect x="0" y="29" width="64" height="6" fill="#1e293b"/>
-            </g>
-            <circle cx="32" cy="32" r="28" fill="none" stroke="#1e293b" stroke-width="4"/>
-            <circle cx="32" cy="32" r="9" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
-            <circle cx="32" cy="32" r="3.5" fill="#1e293b"/>
-          </svg>
-        </div>
-        <h1>PokéAPI</h1>
-        <p class="brand-subtitle">Explora el mundo Pokémon</p>
-      </div>
-
-      <div class="tabs">
-        <button id="tab-login" class="tab active" type="button">Iniciar sesión</button>
-        <button id="tab-register" class="tab" type="button">Registrarse</button>
-      </div>
-
-      <form id="login-form" class="form active">
-        <div class="field">
-          <label for="login-email">Correo electrónico</label>
-          <input type="email" id="login-email" placeholder="tu@correo.com" required autocomplete="email">
-        </div>
-        <div class="field">
-          <label for="login-password">Contraseña</label>
-          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
-        </div>
-        <p id="login-error" class="error"></p>
-        <button type="submit" class="btn-primary">Entrar</button>
-      </form>
-
-      <form id="register-form" class="form">
-        <div class="field">
-          <label for="register-email">Correo electrónico</label>
-          <input type="email" id="register-email" placeholder="tu@correo.com" required autocomplete="email">
-        </div>
-        <div class="field">
-          <label for="register-password">Contraseña</label>
-          <input type="password" id="register-password" placeholder="••••••••" required autocomplete="new-password">
-        </div>
-        <div class="field">
-          <label for="register-confirm">Confirmar contraseña</label>
-          <input type="password" id="register-confirm" placeholder="••••••••" required autocomplete="new-password">
-        </div>
-        <p id="register-error" class="error"></p>
-        <p id="register-ok" class="ok"></p>
-        <button type="submit" class="btn-primary">Crear cuenta</button>
-      </form>
-
+    <div class="tabs">
+      <button type="button" id="tab-login" class="tab-btn active">Iniciar Sesión</button>
+      <button type="button" id="tab-registro" class="tab-btn">Registrarse</button>
     </div>
-  </div>
+
+    <div id="alerta" class="alerta oculto"></div>
+
+    <form id="login-form" class="form-panel">
+      <div class="campo">
+        <label for="login-correo">Correo electrónico</label>
+        <input type="email" id="login-correo" placeholder="correo@ejemplo.com" required />
+      </div>
+      <div class="campo">
+        <label for="login-password">Contraseña</label>
+        <input type="password" id="login-password" placeholder="Ingresa tu contraseña" required />
+      </div>
+      <button type="submit" class="btn-primario" id="btn-login">Entrar</button>
+    </form>
+
+    <form id="registro-form" class="form-panel oculto">
+      <div class="fila-doble">
+        <div class="campo">
+          <label for="reg-nombre">Nombre</label>
+          <input type="text" id="reg-nombre" placeholder="Ej. José" minlength="2" required />
+        </div>
+        <div class="campo">
+          <label for="reg-apellido">Apellido</label>
+          <input type="text" id="reg-apellido" placeholder="Ej. Millán" minlength="2" required />
+        </div>
+      </div>
+      <div class="campo">
+        <label for="reg-correo">Correo electrónico</label>
+        <input type="email" id="reg-correo" placeholder="correo@ejemplo.com" required />
+      </div>
+      <div class="campo">
+        <label for="reg-password">Contraseña</label>
+        <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" minlength="6" required />
+      </div>
+      <div class="campo">
+        <label for="reg-confirmar">Confirmar contraseña</label>
+        <input type="password" id="reg-confirmar" placeholder="Repite tu contraseña" minlength="6" required />
+      </div>
+      <button type="submit" class="btn-primario" id="btn-registro">Crear cuenta</button>
+    </form>
+  </main>
+
   <script src="app.js"></script>
 </body>
 </html>
