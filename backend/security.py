@@ -1,21 +1,19 @@
 import os
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, Optional
 
 import bcrypt
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jwt.exceptions import InvalidTokenError
 
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "clave-secreta-pokeapi-fastapi-lunes")
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", "clave_secreta_evaluacion_lunes_2026")
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+HORAS_EXPIRACION = 24
 
-esquema_bearer = HTTPBearer(auto_error=False)
+esquema_bearer = HTTPBearer()
 
 
-def generar_hash_password(password: str) -> str:
+def encriptar_password(password: str) -> str:
     salt = bcrypt.gensalt()
     hashed = bcrypt.hashpw(password.encode("utf-8"), salt)
     return hashed.decode("utf-8")
@@ -28,34 +26,33 @@ def verificar_password(password_plano: str, password_hash: str) -> bool:
     )
 
 
-def crear_token_acceso(
-    datos: Dict[str, Any],
-    minutos_expiracion: int = ACCESS_TOKEN_EXPIRE_MINUTES,
-) -> str:
-    payload = datos.copy()
-    expiracion = datetime.now(timezone.utc) + timedelta(minutes=minutos_expiracion)
-    payload.update({"exp": expiracion})
+def crear_token_acceso(usuario_id: int, correo: str) -> str:
+    expiracion = datetime.now(timezone.utc) + timedelta(hours=HORAS_EXPIRACION)
+    payload = {
+        "sub": str(usuario_id),
+        "correo": correo,
+        "exp": expiracion,
+    }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def decodificar_token(token: str) -> Dict[str, Any]:
-    try:
-        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token inválido o expirado.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-
 def obtener_usuario_actual(
-    credenciales: Optional[HTTPAuthorizationCredentials] = Depends(esquema_bearer),
-) -> Dict[str, Any]:
-    if credenciales is None or credenciales.scheme.lower() != "bearer":
+    credenciales: HTTPAuthorizationCredentials = Depends(esquema_bearer),
+) -> dict:
+    token = credenciales.credentials
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return {
+            "id": int(payload["sub"]),
+            "correo": payload["correo"],
+        }
+    except jwt.ExpiredSignatureError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="No autenticado: falta el token Bearer",
-            headers={"WWW-Authenticate": "Bearer"},
+            detail="La sesión ha expirado, inicia sesión nuevamente",
         )
-    return decodificar_token(credenciales.credentials)
+    except (jwt.InvalidTokenError, KeyError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token de autenticación inválido",
+        )
