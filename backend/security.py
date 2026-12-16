@@ -16,14 +16,12 @@ esquema_bearer = HTTPBearer(auto_error=False)
 
 
 def generar_hash_password(password: str) -> str:
-    """Genera un hash seguro con bcrypt a partir de la contraseña en texto plano."""
     salt = bcrypt.gensalt()
     hashed = bcrypt.hashpw(password.encode("utf-8"), salt)
     return hashed.decode("utf-8")
 
 
 def verificar_password(password_plano: str, password_hash: str) -> bool:
-    """Compara una contraseña en texto plano contra el hash almacenado en SQLite."""
     return bcrypt.checkpw(
         password_plano.encode("utf-8"),
         password_hash.encode("utf-8"),
@@ -34,7 +32,6 @@ def crear_token_acceso(
     datos: Dict[str, Any],
     minutos_expiracion: int = ACCESS_TOKEN_EXPIRE_MINUTES,
 ) -> str:
-    """Crea y firma un token JWT con expiración usando PyJWT."""
     payload = datos.copy()
     expiracion = datetime.now(timezone.utc) + timedelta(minutes=minutos_expiracion)
     payload.update({"exp": expiracion})
@@ -42,7 +39,6 @@ def crear_token_acceso(
 
 
 def decodificar_token(token: str) -> Dict[str, Any]:
-    """Verifica la firma y vigencia del token JWT y retorna su payload."""
     try:
         return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     except InvalidTokenError:
@@ -56,7 +52,6 @@ def decodificar_token(token: str) -> Dict[str, Any]:
 def obtener_usuario_actual(
     credenciales: Optional[HTTPAuthorizationCredentials] = Depends(esquema_bearer),
 ) -> Dict[str, Any]:
-    """Dependencia de FastAPI para proteger rutas mediante Bearer JWT."""
     if credenciales is None or credenciales.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
